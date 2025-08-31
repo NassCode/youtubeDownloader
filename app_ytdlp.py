@@ -93,6 +93,7 @@ def download_video(url, output_path="downloads", quality_choice=None):
         cmd = [
             ytdlp_path,
             '-o', os.path.join(output_path, '%(title)s.%(ext)s'),
+            '--merge-output-format', 'mp4',  # Force merge to MP4
             url
         ]
         
@@ -104,14 +105,14 @@ def download_video(url, output_path="downloads", quality_choice=None):
             elif quality_choice == "worst":
                 cmd.extend(['-f', 'worst'])
             elif quality_choice == "1080p":
-                # 1080p with best audio
-                cmd.extend(['-f', 'bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080]'])
+                # Try merged first, fallback to best available
+                cmd.extend(['-f', 'best[height<=1080][ext=mp4]/bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080]'])
             elif quality_choice == "720p":
-                # 720p with best audio
-                cmd.extend(['-f', 'bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]'])
+                # Try merged first, fallback to best available
+                cmd.extend(['-f', 'best[height<=720][ext=mp4]/bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]'])
             elif quality_choice == "480p":
-                # 480p with best audio
-                cmd.extend(['-f', 'bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]'])
+                # Try merged first, fallback to best available
+                cmd.extend(['-f', 'best[height<=480][ext=mp4]/bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]'])
             else:
                 # Try specific resolution with best audio
                 resolution_num = quality_choice.replace('p', '')
@@ -137,8 +138,14 @@ def download_video(url, output_path="downloads", quality_choice=None):
         print(f"Debug - yt-dlp path: {ytdlp_path}")
         print(f"Debug - Command: {' '.join(cmd)}")
         
-        # Execute download
-        result = subprocess.run(cmd)
+        # Add FFmpeg to PATH for this process
+        env = os.environ.copy()
+        script_dir = os.path.dirname(os.path.abspath(__file__))
+        ffmpeg_dir = os.path.join(script_dir, 'venv', 'Scripts')
+        env['PATH'] = ffmpeg_dir + os.pathsep + env['PATH']
+        
+        # Execute download with updated environment
+        result = subprocess.run(cmd, env=env)
         
         if result.returncode == 0:
             print("Download completed!")
