@@ -97,26 +97,26 @@ def download_video(url, output_path="downloads", quality_choice=None):
             url
         ]
         
-        # Handle quality selection
+        # Handle quality selection - ALWAYS download separate video+audio for best quality
         if quality_choice:
             if quality_choice == "best":
-                # Get best video+audio combination
-                cmd.extend(['-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best'])
+                # Best video + best audio
+                cmd.extend(['-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio'])
             elif quality_choice == "worst":
                 cmd.extend(['-f', 'worst'])
             elif quality_choice == "1080p":
-                # Try merged first, fallback to best available
-                cmd.extend(['-f', 'best[height<=1080][ext=mp4]/bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080]'])
+                # Best 1080p video + best audio
+                cmd.extend(['-f', 'bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]'])
             elif quality_choice == "720p":
-                # Try merged first, fallback to best available
-                cmd.extend(['-f', 'best[height<=720][ext=mp4]/bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/best[height<=720]'])
+                # Best 720p video + best audio
+                cmd.extend(['-f', 'bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]'])
             elif quality_choice == "480p":
-                # Try merged first, fallback to best available
-                cmd.extend(['-f', 'best[height<=480][ext=mp4]/bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]/best[height<=480]'])
+                # Best 480p video + best audio
+                cmd.extend(['-f', 'bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]'])
             else:
-                # Try specific resolution with best audio
+                # Custom resolution + best audio
                 resolution_num = quality_choice.replace('p', '')
-                cmd.extend(['-f', f'bestvideo[height<={resolution_num}][ext=mp4]+bestaudio[ext=m4a]/best[height<={resolution_num}]'])
+                cmd.extend(['-f', f'bestvideo[height<={resolution_num}][ext=mp4]+bestaudio[ext=m4a]'])
         else:
             # Interactive mode - show formats first
             formats_output = show_formats(url)
@@ -130,13 +130,11 @@ def download_video(url, output_path="downloads", quality_choice=None):
                 if format_choice:
                     cmd.extend(['-f', format_choice])
                 else:
-                    cmd.extend(['-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best'])
+                    cmd.extend(['-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]'])
             else:
-                cmd.extend(['-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best'])
+                cmd.extend(['-f', 'bestvideo[ext=mp4]+bestaudio[ext=m4a]'])
         
         print("Downloading...")
-        print(f"Debug - yt-dlp path: {ytdlp_path}")
-        print(f"Debug - Command: {' '.join(cmd)}")
         
         # Add FFmpeg to PATH for this process
         env = os.environ.copy()
