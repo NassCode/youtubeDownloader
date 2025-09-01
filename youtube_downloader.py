@@ -139,8 +139,12 @@ def download_video(url, output_path="downloads", quality_choice=None):
         # Add FFmpeg to PATH for this process
         env = os.environ.copy()
         script_dir = os.path.dirname(os.path.abspath(__file__))
-        ffmpeg_dir = os.path.join(script_dir, 'venv', 'Scripts')
-        env['PATH'] = ffmpeg_dir + os.pathsep + env['PATH']
+        ffmpeg_dir = os.path.join(script_dir, 'venv', 'ffmpeg', 'bin')
+        if os.path.exists(ffmpeg_dir):
+            env['PATH'] = ffmpeg_dir + os.pathsep + env['PATH']
+            print(f"Using ffmpeg from: {ffmpeg_dir}")
+        else:
+            print("Warning: ffmpeg not found in venv, using system ffmpeg if available")
         
         # Execute download with updated environment
         result = subprocess.run(cmd, env=env)
